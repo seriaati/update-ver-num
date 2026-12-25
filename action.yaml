@@ -9,6 +9,10 @@ inputs:
     description: "Version bump type (major, minor, or patch)"
     required: false
     default: "patch"
+  version:
+    description: "Exact version to set, overrides bump_type"
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -31,7 +35,14 @@ runs:
 
     - name: Bump version and update lock file
       if: ${{ !contains(steps.get-commit-msg.outputs.commit_msg, 'Bump version') }}
-      run: uv version --bump ${{ inputs.bump_type }}
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        if [ -n "$VERSION" ]; then
+          uv version "$VERSION"
+        else
+          uv version --bump ${{ inputs.bump_type }}
+        fi
       shell: bash
 
     - name: Commit changes
